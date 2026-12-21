@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/filled_map"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.0625
+      },
+      "model": "map_previews:item/ocean_monument_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.125
+      },
+      "model": "map_previews:item/woodland_mansion_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.1875
+      },
+      "model": "map_previews:item/buried_treasure_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.25
+      },
+      "model": "map_previews:item/buried_trial_chambers_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.3125
+      },
+      "model": "map_previews:item/jungle_pyramid_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.375
+      },
+      "model": "map_previews:item/swamp_hut_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.4375
+      },
+      "model": "map_previews:item/desert_village_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.5
+      },
+      "model": "map_previews:item/plains_village_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.5625
+      },
+      "model": "map_previews:item/savanna_village_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.625
+      },
+      "model": "map_previews:item/snowy_village_map"
+    },
+    {
+      "predicate": {
+        "map_previews:explorer_map_type": 0.6875
+      },
+      "model": "map_previews:item/taiga_village_map"
+    }
+  ]
+}
