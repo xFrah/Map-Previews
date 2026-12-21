@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "map_previews:item/swamp_hut_map"
+  }
+}
