@@ -2,6 +2,13 @@ package com.fdimo.mappreviews.client;
 
 import com.fdimo.mappreviews.Constants;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,8 +18,9 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -58,7 +66,6 @@ public final class MapPreviewTextureCache {
             return id;
         }
 
-        // No live MapItemSavedData yet: try already-cached or disk-cached preview
         CachedPreview existing = CACHE.get(mapId);
         if (existing != null) {
             return existing.textureId;
@@ -69,7 +76,6 @@ public final class MapPreviewTextureCache {
             return uploadOrUpdate(mc, mapId, diskGrid, 0, true);
         }
 
-        // Remember miss until live data arrives (avoid repeated disk checks every frame)
         CACHE.put(mapId, new CachedPreview(null, null, 0, true));
         return null;
     }
@@ -86,6 +92,9 @@ public final class MapPreviewTextureCache {
             if (entry.textureId != null && tm != null) {
                 tm.release(entry.textureId);
             }
+            if (entry.resources != null) {
+                entry.resources.close();
+            }
         }
         CACHE.clear();
         currentWorldKey = null;
@@ -97,25 +106,38 @@ public final class MapPreviewTextureCache {
     }
 
     private static Identifier uploadOrUpdate(Minecraft mc, int mapId, byte[] grid, int colorsHash, boolean fromDisk) {
-        NativeImage image = MapPreviewGenerator.buildPreviewImage(grid);
-        if (image == null) {
-            return null;
-        }
+        try (NativeImage image = MapPreviewGenerator.buildPreviewImage(grid)) {
+            if (image == null) {
+                return null;
+            }
 
-        CachedPreview existing = CACHE.get(mapId);
-        if (existing != null && existing.texture != null && existing.textureId != null) {
-            existing.texture.setPixels(image);
-            existing.texture.upload();
-            existing.colorsHash = colorsHash;
-            existing.fromDisk = fromDisk;
-            return existing.textureId;
-        }
+            GpuDevice device = RenderSystem.getDevice();
+            CachedPreview existing = CACHE.get(mapId);
+            if (existing != null && existing.resources != null && existing.textureId != null) {
+                image.writeToGpuTexture(device.createCommandEncoder(), existing.resources.texture());
+                existing.colorsHash = colorsHash;
+                existing.fromDisk = fromDisk;
+                return existing.textureId;
+            }
 
-        Identifier textureId = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "dynamic/map_preview_" + mapId);
-        DynamicTexture texture = new DynamicTexture(() -> "map_preview_" + mapId, image);
-        mc.getTextureManager().register(textureId, texture);
-        CACHE.put(mapId, new CachedPreview(textureId, texture, colorsHash, fromDisk));
-        return textureId;
+            Identifier textureId = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "dynamic/map_preview_" + mapId);
+            GpuTexture gpuTex = device.createTexture(
+                    () -> "map_preview_" + mapId,
+                    5,
+                    GpuFormat.RGBA8_UNORM,
+                    MapPreviewGenerator.ICON_SIZE,
+                    MapPreviewGenerator.ICON_SIZE,
+                    1,
+                    1
+            );
+            GpuSampler sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
+            GpuTextureView textureView = device.createTextureView(gpuTex);
+            TextureResources resources = new TextureResources(gpuTex, textureView, sampler);
+            image.writeToGpuTexture(device.createCommandEncoder(), resources.texture());
+            mc.getTextureManager().registerProvider(textureId, new ExternalTextureProvider(resources));
+            CACHE.put(mapId, new CachedPreview(textureId, resources, colorsHash, fromDisk));
+            return textureId;
+        }
     }
 
     private static String resolveWorldKey(Minecraft mc) {
@@ -174,13 +196,13 @@ public final class MapPreviewTextureCache {
 
     private static final class CachedPreview {
         final Identifier textureId;
-        final DynamicTexture texture;
+        final TextureResources resources;
         int colorsHash;
         boolean fromDisk;
 
-        CachedPreview(Identifier textureId, DynamicTexture texture, int colorsHash, boolean fromDisk) {
+        CachedPreview(Identifier textureId, TextureResources resources, int colorsHash, boolean fromDisk) {
             this.textureId = textureId;
-            this.texture = texture;
+            this.resources = resources;
             this.colorsHash = colorsHash;
             this.fromDisk = fromDisk;
         }
