@@ -82,8 +82,11 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "minecraft:item/filled_map"
+      "type": "minecraft:special",
+      "base": "minecraft:item/filled_map",
+      "model": {
+        "type": "map_previews:map_preview"
+      }
     }
   }
 }
