@@ -1,0 +1,89 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "map_previews:explorer_map_type",
+    "cases": [
+      {
+        "when": "ocean_monument_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/ocean_monument_map"
+        }
+      },
+      {
+        "when": "woodland_mansion_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/woodland_mansion_map"
+        }
+      },
+      {
+        "when": "buried_treasure_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/buried_treasure_map"
+        }
+      },
+      {
+        "when": "buried_trial_chambers_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/buried_trial_chambers_map"
+        }
+      },
+      {
+        "when": "jungle_pyramid_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/jungle_pyramid_map"
+        }
+      },
+      {
+        "when": "swamp_hut_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/swamp_hut_map"
+        }
+      },
+      {
+        "when": "desert_village_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/desert_village_map"
+        }
+      },
+      {
+        "when": "plains_village_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/plains_village_map"
+        }
+      },
+      {
+        "when": "savanna_village_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/savanna_village_map"
+        }
+      },
+      {
+        "when": "snowy_village_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/snowy_village_map"
+        }
+      },
+      {
+        "when": "taiga_village_map",
+        "model": {
+          "type": "minecraft:model",
+          "model": "map_previews:item/taiga_village_map"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/filled_map"
+    }
+  }
+}
