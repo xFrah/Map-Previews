@@ -4,9 +4,14 @@
   "package": "com.fdimo.mappreviews.mixin",
   "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "MixinServerPlayer",
+    "MixinServerEntity",
+    "MixinEmptyMapItem"
+  ],
   "client": [
-    "MixinSelectItemModelProperties"
+    "MixinSelectItemModelProperties",
+    "MixinSpecialModelRenderers"
   ],
   "server": [],
   "injectors": {
